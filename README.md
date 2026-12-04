@@ -17,3 +17,9 @@ Pages are composed from static components in `components/` that [htmx](https://h
 ```sh
 make dev
 ```
+
+Run the unit tests (Node's built-in test runner, no npm install needed):
+
+```sh
+make test
+```
