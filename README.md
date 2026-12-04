@@ -5,7 +5,7 @@ Arcanote - _a blend of arcanum (secret) and note._ - is a quick note sharing app
 It has 2 pages:
 1. The home page is where the user can create and lock a note:
     - The user enters the note and passcode and clicks the generate button
-    - The app creates a secret link to the note page, with the locked note attached to the query parameter of the URL
+    - The app creates a secret link to the note page, with the locked note in the fragment (after `#`) of the URL, so it is never sent to a server
 2. The note page shows a scrambled note, which is revealed when the user enters the passcode
 
 The application is a static HTML + CSS + JS app without any backend - completely client run application.
