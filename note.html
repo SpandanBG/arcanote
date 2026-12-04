@@ -4,13 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Arcanote</title>
+  <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.11/dist/htmx.min.js" integrity="sha384-2OatzQy1H+Zd/IIrjr1TcuDGqLXeHhbooAyJY1KdQMKnr4LZ22k31GBLdYKHmVjg" crossorigin="anonymous"></script>
 </head>
 <body>
   <h1>Arcanote</h1>
   <pre>Scrambled Note appears here</pre>
-  <form>
-    <label>Passcode <input type="password" name="passcode"></label>
-    <button type="button">Unlock</button>
-  </form>
+  <div hx-get="components/unlock-form.html" hx-trigger="load" hx-swap="outerHTML"></div>
 </body>
 </html>

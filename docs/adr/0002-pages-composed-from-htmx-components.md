@@ -1,0 +1,7 @@
+# Pages are composed from static components fetched with htmx
+
+Each page is a thin shell that pulls in static HTML components from `components/` with htmx (`hx-get` + `hx-trigger="load"` + `hx-swap="outerHTML"`, relative paths). We chose this over hand-written full pages or a static-site generator so shared pieces are written once, each component stays small and is edited on its own, and there's still no build step. htmx is pinned and loaded from jsDelivr with an SRI hash.
+
+## Consequences
+
+The site only works over HTTP (`file://` blocks the fetches), and components show up just after the page loads instead of being in the initial HTML.

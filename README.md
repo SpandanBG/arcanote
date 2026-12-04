@@ -9,3 +9,11 @@ It has 2 pages:
 2. The note page shows a scrambled note, which is revealed when the user enters the passcode
 
 The application is a static HTML + CSS + JS app without any backend - completely client run application.
+
+## Development
+
+Pages are composed from static components in `components/` that [htmx](https://htmx.org) fetches at load time, so the site must be served over HTTP. Opening the files directly (`file://`) won't load the components.
+
+```sh
+make dev
+```
