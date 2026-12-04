@@ -18,8 +18,15 @@ Pages are composed from static components in `components/` that [htmx](https://h
 make dev
 ```
 
-Run the unit tests (Node's built-in test runner, no npm install needed):
+Run the unit tests (Node's built-in test runner, no npm install needed; the release test fetches the pinned minifiers with `npx`, so it needs network access the first time):
 
 ```sh
 make test
+```
+
+Build the minified release into `dist/` (the same build the Release workflow publishes to the `release` branch), then preview it:
+
+```sh
+make release
+npx serve dist
 ```
