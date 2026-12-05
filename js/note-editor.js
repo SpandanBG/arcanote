@@ -15,10 +15,9 @@ export function attachNoteEditor(form) {
   const editor = form.querySelector('.note-editor')
   const field = form.elements.note
   const counter = form.querySelector('.note-count')
-  const buttons = form.querySelectorAll('[data-format]')
   let model = { text: '', formats: [] }
   const history = { undo: [], redo: [] }
-  // Formats for the next typed text, set by a button or shortcut with nothing selected, at offset `at`
+  // Formats for the next typed text, set by a shortcut with nothing selected, at offset `at`
   let pending = null
 
   // Typing, line breaks and paste go through the model; the browser's own formatting is refused
@@ -64,14 +63,6 @@ export function attachNoteEditor(form) {
 
   field.addEventListener('focus', () => editor.focus())
 
-  for (const button of buttons) {
-    // Keep focus, and so the selection, in the editor
-    button.addEventListener('mousedown', (event) => event.preventDefault())
-    button.addEventListener('click', () => toggle(button.dataset.format))
-  }
-  document.addEventListener('selectionchange', () => {
-    if (editor.contains(getSelection().anchorNode)) showPressed()
-  })
 
   // Editable only once everything above is listening
   commit(model, [0, 0], { record: false })
@@ -113,7 +104,6 @@ export function attachNoteEditor(form) {
     const on = !activeFormats(start, end)[format]
     if (start === end) {
       pending = { at: start, formats: { ...activeFormats(start, end), [format]: on } }
-      showPressed()
       return
     }
     const formats = model.formats.map((own, i) => (i >= start && i < end && model.text[i] !== '\n' ? { ...own, [format]: on } : own))
@@ -127,10 +117,6 @@ export function attachNoteEditor(form) {
     return Object.fromEntries(FORMATS.map((format) => [format, chosen.length > 0 && chosen.every((own) => own[format])]))
   }
 
-  function showPressed() {
-    const active = activeFormats(...selectionOrEnd())
-    for (const button of buttons) button.setAttribute('aria-pressed', String(active[button.dataset.format]))
-  }
 
   // Moves one step from one history stack to the other
   function step(from, to) {
@@ -158,7 +144,6 @@ export function attachNoteEditor(form) {
     counter.textContent = `${count}/${NOTE_LIMIT}`
     counter.toggleAttribute('data-full', count >= NOTE_LIMIT)
     field.dispatchEvent(new Event('input', { bubbles: true }))
-    showPressed()
   }
 
   function render() {

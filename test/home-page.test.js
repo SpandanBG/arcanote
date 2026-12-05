@@ -165,33 +165,25 @@ test('undoing straight after a pair converts keeps the literal markers, for the 
   assert.deepEqual(await page.formatting('pre'), [[run('a *star*')]])
 })
 
-const pressed = (label) => `document.querySelector('[aria-label=${label}]').getAttribute('aria-pressed')`
-
-test('the buttons and shortcuts format the selected text', async () => {
+test('the shortcuts format the selected text, and turn formatting off again', async () => {
   const page = await openHomePage()
   await page.type(noteEditor, 'hello world')
   await page.press('a', { modifiers: CTRL, commands: ['selectAll'] })
-  await page.click('[aria-label=Bold]')
+  await page.press('b', { modifiers: CTRL })
   await page.press('i', { modifiers: CTRL })
   await page.press('x', { modifiers: CTRL | SHIFT })
   assert.deepEqual(await page.formatting(noteEditor), [[run('hello world', 'bold', 'italic', 'strike')]])
-  assert.deepEqual(
-    [await page.evaluate(pressed('Bold')), await page.evaluate(pressed('Italic')), await page.evaluate(pressed('Strikethrough'))],
-    ['true', 'true', 'true'],
-  )
 
-  await page.click('[aria-label=Italic]')
+  await page.press('i', { modifiers: CTRL })
   assert.deepEqual(await page.formatting(noteEditor), [[run('hello world', 'bold', 'strike')]])
 })
 
-test('with nothing selected, a format turns on for what is typed next', async () => {
+test('with nothing selected, a shortcut turns a format on for what is typed next', async () => {
   const page = await openHomePage()
   await page.type(noteEditor, 'say ')
   await page.press('b', { modifiers: CTRL })
-  assert.equal(await page.evaluate(pressed('Bold')), 'true')
   await page.type(noteEditor, 'loud')
   await page.press('b', { modifiers: CTRL })
-  assert.equal(await page.evaluate(pressed('Bold')), 'false')
   await page.type(noteEditor, ' and calm')
   assert.deepEqual(await page.formatting(noteEditor), [[run('say '), run('loud', 'bold'), run(' and calm')]])
 })
@@ -275,16 +267,4 @@ test('text from an input method stops at the limit too', async () => {
   await page.compose(noteEditor, 'にほんご')
   assert.ok(Number((await page.evaluate(counter)).split('/')[0]) <= 60, await page.evaluate(counter))
   assert.ok((await page.evaluate(editorText)).startsWith('x'.repeat(58)))
-})
-
-test('the format buttons follow the caret in and out of formatted text', async () => {
-  const page = await openHomePage()
-  await page.type(noteEditor, 'a *bold* end')
-  assert.equal(await page.evaluate(pressed('Bold')), 'false')
-  // The buttons update on selectionchange, which the browser fires after the caret moves
-  for (let i = 0; i < 4; i++) await page.press('ArrowLeft')
-  await page.waitFor(`${pressed('Bold')} === 'true'`)
-  await page.press('ArrowRight')
-  await page.press('ArrowRight')
-  await page.waitFor(`${pressed('Bold')} === 'false'`)
 })
