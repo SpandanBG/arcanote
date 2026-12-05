@@ -30,8 +30,7 @@ test('the Home page footer explains how to send a Note', async () => {
   assert.deepEqual(await page.evaluate(footerSteps), [
     'Write your Note (up to 60 characters).',
     'Choose a Passcode.',
-    'Tap or click “Generate Secret link”.',
-    'Tap or click the link to copy it.',
+    'Tap or click “Generate Secret link”: it\'s copied for you.',
     'Send it, with a hint to the Passcode: “Hey! Here\'s the tea. The passcode is your favourite colour.”',
   ])
   assert.ok((await page.evaluate(footerText)).includes('Tip: never send the Passcode itself with the link.'))

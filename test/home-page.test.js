@@ -11,6 +11,11 @@ const isShown = (selector) => `(() => {
 })()`
 const noteEditor = '[role=textbox][aria-label=Note]'
 const generateButton = 'button[type=submit]'
+const notifications = `[...document.querySelectorAll('[role=status] > *')].map((notification) => notification.textContent.trim())`
+const clipboard = 'navigator.clipboard.readText()'
+const secretLinkHref = `document.querySelector('${secretLink}').href`
+const copied = 'Spellbound & copied'
+const couldntCopy = "Couldn't copy — press and hold (or right-click) the link to copy it"
 
 let browser
 
@@ -44,13 +49,67 @@ test('no Secret link is shown before one is generated', async () => {
 
 test('Generate shows the Secret link as a link that opens the Note page', async () => {
   const page = await generate('meet me at noon 🌙', 'swordfish')
-  const href = await page.evaluate(`document.querySelector('${secretLink}').href`)
+  const href = await page.evaluate(secretLinkHref)
   assert.equal(await page.evaluate(`document.querySelector('${secretLink}').textContent`), href)
 
   await page.goto(href)
   await page.type('[name=passcode]', 'swordfish')
   await page.click('button[type=submit]')
   await page.waitFor(`document.querySelector('pre').textContent === 'meet me at noon 🌙'`)
+})
+
+// The two ways to generate a Secret link from a filled-in form
+const generateBy = {
+  'the Generate button': (page) => page.click(generateButton),
+  'Enter in the Passcode field': (page) => page.press('Enter'),
+}
+
+// The Home page with the Note and Passcode filled in and something else on the clipboard
+async function openFilledIn() {
+  await browser.grantClipboard()
+  const page = await openHomePage()
+  await page.evaluate(`navigator.clipboard.writeText('stale')`)
+  await page.type(noteEditor, 'meet me at noon')
+  await page.type('[name=passcode]', 'swordfish')
+  return page
+}
+
+for (const [by, generateWith] of Object.entries(generateBy)) {
+  test(`generating by ${by} also copies the Secret link and says so`, async () => {
+    const page = await openFilledIn()
+    await generateWith(page)
+    await page.waitFor(`${notifications}.length`)
+    assert.equal(await page.evaluate(clipboard), await page.evaluate(secretLinkHref))
+    assert.deepEqual(await page.evaluate(notifications), [copied])
+  })
+}
+
+test('where the clipboard won\'t take a Secret link that is still being made, Generate copies it once it\'s ready', async () => {
+  const page = await openFilledIn()
+  await page.evaluate(`navigator.clipboard.write = () => Promise.reject(new DOMException('No promises', 'NotAllowedError'))`)
+  await page.click(generateButton)
+  await page.waitFor(`${notifications}.length`)
+  assert.equal(await page.evaluate(clipboard), await page.evaluate(secretLinkHref))
+  assert.deepEqual(await page.evaluate(notifications), [copied])
+})
+
+test('when the clipboard is blocked, Generate still shows the Secret link and says how to copy it by hand', async () => {
+  await browser.denyClipboard()
+  const page = await generate('meet me at noon', 'swordfish')
+  await page.waitFor(`${notifications}.length`)
+  assert.equal(await page.evaluate(isShown(secretLink)), true)
+  assert.deepEqual(await page.evaluate(notifications), [couldntCopy])
+})
+
+test('clicking the Secret link copies it again after Generate', async () => {
+  await browser.grantClipboard()
+  const page = await generate('meet me at noon', 'swordfish')
+  await page.waitFor(`${notifications}.length === 1`)
+  await page.evaluate(`navigator.clipboard.writeText('overwritten')`)
+  await page.click(secretLink)
+  await page.waitFor(`${notifications}.length === 2`)
+  assert.equal(await page.evaluate(clipboard), await page.evaluate(secretLinkHref))
+  assert.equal(await page.evaluate('location.pathname'), '/')
 })
 
 test('editing the Note or the Passcode hides the stale Secret link', async () => {
@@ -65,13 +124,15 @@ test('Cmd- and Ctrl-clicking the Secret link opens it like any link instead of c
   await browser.grantClipboard()
   for (const modifiers of [CTRL, META]) {
     const page = await generate('meet me at noon', 'swordfish')
+    // Generate copies first, so let that finish before checking the click copies nothing more
+    await page.waitFor(`${notifications}.length === 1`)
     await page.evaluate(`navigator.clipboard.writeText('untouched')`)
     await page.click(secretLink, { modifiers })
     await new Promise((resolve) => setTimeout(resolve, 300))
-    // Which modifier opens a new tab depends on the platform; the other opens the link in this one
+    // Which modifier opens a new tab depends on the platform; the other opens the link in this one, leaving no stack
     await page.waitFor('document.readyState === "complete"')
-    assert.equal(await page.evaluate(`document.querySelector('[role=status]')?.children.length ?? 0`), 0)
-    assert.equal(await page.evaluate('navigator.clipboard.readText()'), 'untouched')
+    assert.ok(await page.evaluate(`!document.querySelector('[role=status]') || ${notifications}.length === 1`), 'the click added a notification')
+    assert.equal(await page.evaluate(clipboard), 'untouched')
   }
 })
 

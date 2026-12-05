@@ -13,8 +13,10 @@ dev:
 
 # Run the unit and browser tests with the built-in Node test runner.
 # The browser tests need Chrome and WebSocket, which Node before 22.4 keeps behind a flag.
+# Each test file drives its own headless Chrome, so run 4 at a time: more only slows them all on a busy machine.
+# A test or test file that hangs fails after 60 seconds instead of keeping the run stuck.
 test:
-	node $$(node -e WebSocket 2>/dev/null || echo --experimental-websocket) --test 'test/*.test.js'
+	node $$(node -e WebSocket 2>/dev/null || echo --experimental-websocket) --test --test-concurrency=4 --test-timeout=60000 'test/*.test.js'
 
 # Build the minified app into dist/ from an allow-list, so nothing else ever ships
 release:

@@ -32,7 +32,7 @@ Open the Home page and do what a person would:
 1. Write the Note in the Note field (up to 60 characters).
 2. Type the Passcode.
 3. Click "Generate Secret link".
-4. Read the Secret link from the link shown below the button (clicking it copies it).
+4. Read the Secret link from the link shown below the button (Generate copies it, and clicking it copies it again).
 
 Or, on the Home page, run this in the page to lock the Note directly:
 

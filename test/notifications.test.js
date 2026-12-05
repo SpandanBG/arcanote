@@ -20,18 +20,31 @@ before(async () => {
 
 after(() => browser.close())
 
-// The Home page with a Secret link generated, ready to click
-async function openWithSecretLink(viewport) {
+// The Home page once its Note editor and notification stack are ready, on a clock the test moves by hand
+async function openOnFakeClock(viewport) {
   const page = await browser.open('/', { viewport })
   await page.waitFor(`document.querySelector('${noteEditor}').isContentEditable && document.querySelector('[role=status]')`)
-  await page.type(noteEditor, 'meet me at noon')
-  await page.type('[name=passcode]', 'swordfish')
-  await page.click('button[type=submit]')
-  await page.waitFor(`document.querySelector('${secretLink}')?.checkVisibility()`)
+  await page.fakeClock()
   return page
 }
 
-// The colour of the icon leading the notification, and the palette colour it should be drawn in
+// Generates a Secret link, which copies it, and waits for the notification saying how that went
+async function generateSecretLink(page) {
+  await page.type(noteEditor, 'meet me at noon')
+  await page.type('[name=passcode]', 'swordfish')
+  await page.click('button[type=submit]')
+  await page.waitFor(`document.querySelector('${secretLink}')?.checkVisibility() && ${notifications}.length`)
+}
+
+// The Home page just after Generate, showing "Spellbound & copied", or the failure if the clipboard is blocked
+async function openWithSecretLink({ viewport, blocked = false } = {}) {
+  await (blocked ? browser.denyClipboard() : browser.grantClipboard())
+  const page = await openOnFakeClock(viewport)
+  await generateSecretLink(page)
+  return page
+}
+
+// The colour of the icon leading the newest notification, and the palette colour it should be drawn in
 const iconColour = (token) => `(() => {
   const icon = document.querySelector('[role=status] > :last-child [aria-hidden=true]')
   const probe = document.createElement('span')
@@ -42,26 +55,15 @@ const iconColour = (token) => `(() => {
   return { icon: icon && getComputedStyle(icon).backgroundColor, expected }
 })()`
 
-test('clicking the Secret link copies it and says so in a notification with a success icon', async () => {
-  await browser.grantClipboard()
+test('a copy is confirmed with a success icon', async () => {
   const page = await openWithSecretLink()
-  const href = await page.evaluate(`document.querySelector('${secretLink}').href`)
-
-  await page.click(secretLink)
-  await page.waitFor(`${notifications}.length`)
   assert.deepEqual(await page.evaluate(notifications), [copied])
-  assert.equal(await page.evaluate('navigator.clipboard.readText()'), href)
-  assert.equal(await page.evaluate('location.pathname'), '/')
   const { icon, expected } = await page.evaluate(iconColour('--success'))
   assert.equal(icon, expected)
 })
 
-test('when the clipboard is blocked, a notification with an error icon says how to copy by hand', async () => {
-  await browser.denyClipboard()
-  const page = await openWithSecretLink()
-
-  await page.click(secretLink)
-  await page.waitFor(`${notifications}.length`)
+test('a blocked copy says how to copy by hand, with an error icon', async () => {
+  const page = await openWithSecretLink({ blocked: true })
   assert.deepEqual(await page.evaluate(notifications), [couldntCopy])
   const { icon, expected } = await page.evaluate(iconColour('--error'))
   assert.equal(icon, expected)
@@ -70,22 +72,9 @@ test('when the clipboard is blocked, a notification with an error icon says how 
 // The fade out runs on real time, so give a notification that's going long enough to finish leaving
 const afterFade = () => new Promise((resolve) => setTimeout(resolve, 400))
 
-// The Home page with a Secret link copied once, on a clock the test moves by hand
-async function openWithCopied(viewport) {
-  await browser.grantClipboard()
-  const page = await openWithSecretLink(viewport)
-  await page.fakeClock()
-  await page.click(secretLink)
-  await page.waitFor(`${notifications}.length`)
-  return page
-}
-
-// The Home page with two notifications: a copy, then a failed copy
+// The Home page with two notifications: a copy, then a failed copy of the Secret link
 async function openWithCopiedThenFailed() {
-  await browser.grantClipboard()
   const page = await openWithSecretLink()
-  await page.click(secretLink)
-  await page.waitFor(`${notifications}.length === 1`)
   await browser.denyClipboard()
   await page.click(secretLink)
   await page.waitFor(`${notifications}.length === 2`)
@@ -93,7 +82,7 @@ async function openWithCopiedThenFailed() {
 }
 
 test('a notification stays for 10 seconds, then goes', async () => {
-  const page = await openWithCopied()
+  const page = await openWithSecretLink()
   await page.tick(9999)
   await afterFade()
   assert.deepEqual(await page.evaluate(notifications), [copied])
@@ -102,9 +91,9 @@ test('a notification stays for 10 seconds, then goes', async () => {
 })
 
 test('the Dismiss button closes a notification straight away', async () => {
-  const page = await openWithCopied()
+  const page = await openWithSecretLink()
   await page.click(dismiss)
-  await page.waitFor(`!${notifications}.length`, 1000)
+  await page.waitFor(`!${notifications}.length`)
 })
 
 // Ways a person holds a notification open while reading it, and lets it go again
@@ -117,7 +106,7 @@ const holds = [
 
 for (const [while_, hold, letGo] of holds) {
   test(`a notification waits while ${while_}, then runs out the rest of its time`, async () => {
-    const page = await openWithCopied()
+    const page = await openWithSecretLink()
     await page.tick(4000)
     await hold(page)
     await page.tick(60000)
@@ -144,12 +133,9 @@ test('notifications stack with the newest lowest', async () => {
   assert.ok(newer.top > older.top, `newest at ${newer.top}, older at ${older.top}`)
 })
 
-// The Home page with a failed copy followed by two copies
+// The Home page with a failed copy of the Secret link followed by two copies
 async function openWithThreeShown() {
-  await browser.denyClipboard()
-  const page = await openWithSecretLink()
-  await page.click(secretLink)
-  await page.waitFor(`${notifications}.length === 1`)
+  const page = await openWithSecretLink({ blocked: true })
   await browser.grantClipboard()
   for (const shown of [2, 3]) {
     await page.click(secretLink)
@@ -161,33 +147,37 @@ async function openWithThreeShown() {
 test('at most 3 notifications show, and a fourth drops the oldest straight away', async () => {
   const page = await openWithThreeShown()
   await page.click(secretLink)
-  await page.waitFor(`!${notifications}.includes(${JSON.stringify(couldntCopy)})`, 1000)
+  await page.waitFor(`!${notifications}.includes(${JSON.stringify(couldntCopy)})`)
   assert.deepEqual(await page.evaluate(notifications), [copied, copied, copied])
 })
 
 test('a notification that is fading out does not count towards the 3', async () => {
   const page = await openWithThreeShown()
   await page.click(`[role=status] > :last-child button[aria-label=Dismiss]`)
+  // Catch it mid-fade, however long the next copy takes
+  await page.evaluate(`document.getAnimations().forEach((animation) => animation.pause())`)
   await page.click(secretLink)
-  await afterFade()
-  assert.deepEqual(await page.evaluate(notifications), [couldntCopy, copied, copied])
+  await page.waitFor(`${notifications}.length === 4`)
+  assert.deepEqual(await page.evaluate(notifications), [couldntCopy, copied, copied, copied])
 })
 
 test('editing the Note or the Passcode dismisses the copy notifications along with the Secret link', async () => {
   for (const field of [noteEditor, '[name=passcode]']) {
-    const page = await openWithCopied()
+    const page = await openWithSecretLink()
     await page.type(field, '!')
-    await page.waitFor(`!${notifications}.length`, 1000)
+    await page.waitFor(`!${notifications}.length`)
   }
 })
 
 test('the live region is on the page before anything is copied, announces only what is added, and leaves focus where it was', async () => {
   await browser.grantClipboard()
-  const page = await openWithSecretLink()
+  const page = await openOnFakeClock()
   assert.deepEqual(await page.evaluate(notifications), [])
   assert.equal(await page.evaluate(`document.querySelector('[role=status]').getAttribute('aria-atomic')`), 'false')
+  await generateSecretLink(page)
+  assert.equal(await page.evaluate(`document.activeElement === document.querySelector('button[type=submit]')`), true)
   await page.click(secretLink)
-  await page.waitFor(`${notifications}.length`)
+  await page.waitFor(`${notifications}.length === 2`)
   assert.equal(await page.evaluate(`document.activeElement === document.querySelector('${secretLink}')`), true)
 })
 
@@ -195,8 +185,7 @@ test('dismissing a notification from the keyboard moves focus to the next Dismis
   const page = await openWithCopiedThenFailed()
   await page.evaluate(`document.querySelector('[role=status] > :last-child button[aria-label=Dismiss]').focus()`)
   await page.press('Enter')
-  await afterFade()
-  assert.deepEqual(await page.evaluate(notifications), [copied])
+  await page.waitFor(`${notifications}.length === 1`)
   assert.equal(await page.evaluate(`document.activeElement === document.querySelector('${dismiss}')`), true)
 })
 
@@ -214,10 +203,7 @@ const notificationLayout = `(async () => {
 })()`
 
 test('on a phone, a notification spans the width with even margins, near the bottom, with a 44px Dismiss button', async () => {
-  await browser.denyClipboard()
-  const page = await openWithSecretLink(PHONE)
-  await page.click(secretLink)
-  await page.waitFor(`${notifications}.length`)
+  const page = await openWithSecretLink({ viewport: PHONE, blocked: true })
   const { left, right, bottom, dismissSize } = await page.evaluate(notificationLayout)
   assert.deepEqual({ left, right }, { left: 16, right: 16 })
   assert.ok(bottom >= 16 && bottom < 100, `${bottom}px from the bottom`)
@@ -225,7 +211,7 @@ test('on a phone, a notification spans the width with even margins, near the bot
 })
 
 test('on a wide screen, notifications sit at the bottom right', async () => {
-  const page = await openWithCopied()
+  const page = await openWithSecretLink()
   const { left, right, bottom } = await page.evaluate(notificationLayout)
   assert.ok(right === 16 && left > 16, `${left}px from the left, ${right}px from the right`)
   assert.ok(bottom >= 16 && bottom < 100, `${bottom}px from the bottom`)
@@ -252,11 +238,9 @@ test('notification text and the Dismiss cross are readable against the notificat
 
 test('with reduced motion, notifications appear and go without animating', async () => {
   await browser.grantClipboard()
-  const page = await openWithSecretLink()
+  const page = await openOnFakeClock()
   await page.preferReducedMotion()
-  await page.fakeClock()
-  await page.click(secretLink)
-  await page.waitFor(`${notifications}.length`)
+  await generateSecretLink(page)
   const animating = `document.querySelector('[role=status] > *').getAnimations().length`
   assert.equal(await page.evaluate(animating), 0, 'animates in')
   // With nothing to fade out, Dismiss removes it before the click has even returned

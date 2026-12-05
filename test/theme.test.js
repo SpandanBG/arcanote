@@ -86,14 +86,16 @@ const pageIsDark = `(() => {
   return getComputedStyle(document.documentElement).colorScheme.includes('dark') && r + g + b < 3 * 64
 })()`
 
-test('the Home page is dark, and all its text is readable, with a Secret link and a full Note', async () => {
+test('the Home page is dark, and all its text is readable, with a Secret link, its copy notification and a full Note', async () => {
   const page = await browser.open('/')
   await page.waitFor(`document.querySelector('[role=textbox]').isContentEditable && document.querySelector('footer').textContent.includes('casual Notes')`)
   assert.equal(await page.evaluate(pageIsDark), true)
   await page.type('[role=textbox]', 'Meet me at *noon* by the old oak tree, bring snacks please!!!!')
   await page.type('[name=passcode]', 'blue')
   await page.click('button[type=submit]')
-  await page.waitFor(`document.querySelector('a[href*="note.html#"]')?.checkVisibility()`)
+  await page.waitFor(`document.querySelector('a[href*="note.html#"]')?.checkVisibility() && document.querySelector('[role=status] > *')`)
+  // Read the copy notification once it has finished fading in
+  await page.evaluate(`Promise.all(document.getAnimations().map((animation) => animation.finished))`)
   await assertReadable(page, 'Home page')
 })
 
