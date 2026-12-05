@@ -1,11 +1,26 @@
 <style>
+  .note-field { position: relative; display: block; }
+  .note-editor { min-height: 4lh; padding: 0.25em 0.25em 1.5em; border: 1px solid; white-space: pre-wrap; overflow-wrap: anywhere; }
+  /* Carries the Note for the form and for native "required" validation, over the editor so its message points there */
+  .note-field textarea { position: absolute; inset: 0; opacity: 0; pointer-events: none; resize: none; }
+  .note-count { position: absolute; right: 0.5em; bottom: 0.25em; color: GrayText; pointer-events: none; }
+  .note-count[data-full] { color: #b3261e; }
   /* One line, cut with an ellipsis; the copied text and href keep the full Secret link */
   .secret-link:not([hidden]) { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 </style>
 <form>
-  <label>Note <textarea name="note" required></textarea></label>
+  <div role="toolbar" aria-label="Formatting">
+    <button type="button" data-format="bold" aria-pressed="false" aria-label="Bold"><strong>B</strong></button>
+    <button type="button" data-format="italic" aria-pressed="false" aria-label="Italic"><em>I</em></button>
+    <button type="button" data-format="strike" aria-pressed="false" aria-label="Strikethrough"><s>S</s></button>
+  </div>
+  <div class="note-field">
+    <div class="note-editor" role="textbox" aria-multiline="true" aria-label="Note" aria-describedby="note-count"></div>
+    <textarea name="note" required tabindex="-1" aria-hidden="true"></textarea>
+    <span class="note-count" id="note-count">0/60</span>
+  </div>
   <label>Passcode <input type="password" name="passcode" required></label>
-  <button>Generate Secret link</button>
+  <button type="submit">Generate Secret link</button>
   <a class="secret-link" hidden></a>
   <p role="status"></p>
 </form>

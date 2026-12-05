@@ -8,6 +8,10 @@ import { tmpdir } from 'node:os'
 import { extname, join } from 'node:path'
 
 const root = join(import.meta.dirname, '..')
+// Chrome DevTools Protocol modifier bits
+export const CTRL = 2
+export const META = 4
+export const SHIFT = 8
 const contentTypes = { '.html': 'text/html', '.js': 'text/javascript' }
 
 export async function openBrowser() {
@@ -72,9 +76,53 @@ async function openPage(cdp, url) {
         await new Promise((resolve) => setTimeout(resolve, 50))
       }
     },
+    // The text of an element as lines of runs { text, bold, italic, strike }, read from computed styles
+    formatting(selector) {
+      return page.evaluate(`(() => {
+        const root = document.querySelector(${JSON.stringify(selector)})
+        const lines = [[]]
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          const style = getComputedStyle(node.parentElement)
+          let struck = false
+          for (let element = node.parentElement; element && root.contains(element); element = element.parentElement) {
+            struck ||= getComputedStyle(element).textDecorationLine.includes('line-through')
+          }
+          const formats = { bold: Number(style.fontWeight) >= 600, italic: style.fontStyle === 'italic', strike: struck }
+          node.data.split('\\n').forEach((text, i) => {
+            if (i > 0) lines.push([])
+            const line = lines.at(-1)
+            const last = line.at(-1)
+            if (!text) return
+            if (last && last.bold === formats.bold && last.italic === formats.italic && last.strike === formats.strike) last.text += text
+            else line.push({ text, ...formats })
+          })
+        }
+        return lines
+      })()`)
+    },
     async type(selector, text) {
       await page.evaluate(`document.querySelector(${JSON.stringify(selector)}).focus()`)
+      // One character at a time, as a person types
+      for (const { segment } of new Intl.Segmenter().segment(text)) await send('Input.insertText', { text: segment })
+    },
+    // Text entered through an input method: composed first, then committed
+    async compose(selector, text) {
+      await page.evaluate(`document.querySelector(${JSON.stringify(selector)}).focus()`)
+      await send('Input.imeSetComposition', { text, selectionStart: text.length, selectionEnd: text.length })
       await send('Input.insertText', { text })
+    },
+    // A real key press. key is a KeyboardEvent key ('Enter', 'Backspace', 'b'); commands are Chrome editing
+    // commands such as 'selectAll' or 'paste' that a shortcut would trigger
+    async press(key, { modifiers = 0, commands = [] } = {}) {
+      const named = { Enter: [13, '\r'], Backspace: [8], ArrowLeft: [37], ArrowRight: [39] }
+      const [keyCode, text] = named[key] ?? [key.toUpperCase().charCodeAt(0)]
+      const code = named[key] ? key : `Key${key.toUpperCase()}`
+      const typed = modifiers & ~SHIFT ? undefined : text
+      await send('Input.dispatchKeyEvent', {
+        type: typed ? 'keyDown' : 'rawKeyDown', key, code, windowsVirtualKeyCode: keyCode, modifiers, text: typed, commands,
+      })
+      await send('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: keyCode, modifiers })
     },
     // A real mouse click; modifiers is CDP's bit field
     async click(selector, { modifiers = 0 } = {}) {

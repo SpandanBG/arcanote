@@ -9,6 +9,12 @@ A pair of markers formats text only under chat-app rules:
 
 So `2 * 3 * 4` and `snake_case_name` stay literal. Formats can combine (`*_both_*`). The 60-character limit counts the characters the receiver sees, so markers, escapes and formatting don't count.
 
+Markers can't express every formatting, so the editor normalises what the sender applies to what markers can carry, and shows that result:
+- A format loses spaces at its edges.
+- A format that starts or ends inside a word is separated with an outer format's markers where one is open. Otherwise it is widened to the whole word: bolding "ell" in "hello" bolds "hello".
+
+Typing a pair converts it as reading would, and text typed straight after a converted pair is not in its format, as in chat apps.
+
 ## Considered options
 
 - **HTML or rich-text encoding in the Locked Note:** longer Secret links, a new Locked Note version, and rendering untrusted HTML on the Note page.

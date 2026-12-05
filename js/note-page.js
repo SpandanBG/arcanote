@@ -1,4 +1,6 @@
 import { unlock } from './locked-note.js'
+import { parse } from './note-format.js'
+import { noteNodes } from './note-view.js'
 
 const lockedNote = location.hash.slice(1)
 const noteView = document.querySelector('pre')
@@ -20,5 +22,10 @@ document.addEventListener('htmx:load', async (event) => {
 document.addEventListener('submit', async (event) => {
   event.preventDefault()
   if (!(await isReadable)) return
-  noteView.textContent = await unlock(lockedNote, event.target.elements.passcode.value)
+  showNote(await unlock(lockedNote, event.target.elements.passcode.value))
 })
+
+// Every unlock result goes through the same formatting, so a wrong Passcode's gibberish looks no different
+function showNote(note) {
+  noteView.replaceChildren(...noteNodes(parse(note)))
+}

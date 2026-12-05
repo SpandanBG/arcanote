@@ -25,7 +25,10 @@ test('the release contains only the pages, components and scripts', () => {
     'index.html',
     'js/home-page.js',
     'js/locked-note.js',
+    'js/note-editor.js',
+    'js/note-format.js',
     'js/note-page.js',
+    'js/note-view.js',
     'note.html',
   ])
 })

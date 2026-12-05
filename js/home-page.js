@@ -1,4 +1,5 @@
 import { lock } from './locked-note.js'
+import { attachNoteEditor } from './note-editor.js'
 
 const POP_UP_MS = 2000
 let popUpTimer
@@ -50,3 +51,9 @@ function showPopUp(form, text) {
   clearTimeout(popUpTimer)
   if (text) popUpTimer = setTimeout(() => (popUp.textContent = ''), POP_UP_MS)
 }
+
+// The lock form arrives via htmx, so set up its Note editor once it's swapped in
+document.addEventListener('htmx:load', (event) => {
+  const form = event.detail.elt.querySelector?.('.note-editor')?.closest('form')
+  if (form) attachNoteEditor(form)
+})
