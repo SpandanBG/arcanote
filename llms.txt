@@ -1,0 +1,60 @@
+# Arcanote
+
+> Arcanote shares a short private Note. The sender locks the Note with a Passcode and gets a Secret link; the receiver opens the link and enters the Passcode to read it. This file tells AI agents how to create a Note for their user. Arcanote scrambles Notes, it doesn't encrypt them: anyone with the Secret link can guess the Passcode offline, so use it only for casual Notes, never for anything sensitive.
+
+## Words
+
+- **Note**: the text being shared, at most 60 characters as the receiver sees them.
+- **Passcode**: what locks the Note and is needed to unlock it. It is never part of the Secret link.
+- **Locked Note**: the Note scrambled with its Passcode.
+- **Secret link**: `https://arcanote.sudocoding.xyz/note.html#` followed by the Locked Note.
+- **Home page**: https://arcanote.sudocoding.xyz/, where a Note is written and locked.
+- **Note page**: where the receiver enters the Passcode to read the Note.
+
+## Before you start
+
+- Ask your user for the Note and the Passcode. Never make up a Passcode.
+- Never put the Passcode in the Secret link, or in the same message as it. Suggest sharing a hint instead, for example: "Hey! Here's the tea. The passcode is your favourite colour."
+- Tell your user that on this route the Note and Passcode pass through you and your provider. Typed into the Home page instead, they never leave their device.
+
+## Writing the Note
+
+The lock function doesn't check these rules, so you must:
+
+- Keep the Note to at most 60 characters as the receiver sees them. An emoji is one character, a line break is one, and formatting markers and escapes don't count.
+- Format with chat-style marker pairs: `*bold*`, `_italic_` and `~strikethrough~`, which can nest (`*_both_*`). A pair only formats when the opening marker starts a word and the closing marker ends one, with no space just inside either marker and both on the same line. So `2 * 3 * 4` and `snake_case_name` stay as they are.
+- Put a backslash before a marker that must show literally: `\*`. Write a literal backslash before a marker as `\\`.
+
+## Route 1: with a browser
+
+Open the Home page and do what a person would:
+
+1. Write the Note in the Note field (up to 60 characters).
+2. Type the Passcode.
+3. Click "Generate Secret link".
+4. Read the Secret link from the link shown below the button (Generate copies it, and clicking it copies it again).
+
+Or, on the Home page, run this in the page to lock the Note directly:
+
+```js
+// note and passcode hold the Note and the Passcode your user gave you
+const { lock } = await import('./js/locked-note.js')
+const secretLink = `https://arcanote.sudocoding.xyz/note.html#${await lock(note, passcode)}`
+```
+
+## Route 2: without a browser
+
+Download https://arcanote.sudocoding.xyz/js/locked-note.js and save it as `locked-note.js`. It is a standard ES module that needs only Web APIs (CompressionStream, crypto.getRandomValues, TextEncoder), so it runs in Node 18+ and Deno. Next to it, run:
+
+```js
+import { lock } from './locked-note.js'
+
+const note = 'Meet me at *noon* 🌙' // the Note your user wrote
+const passcode = 'blue' // the Passcode your user chose
+const secretLink = `https://arcanote.sudocoding.xyz/note.html#${await lock(note, passcode)}`
+console.log(secretLink)
+```
+
+`lock(note, passcode)` returns a promise of the Locked Note: a base64url string, safe to put after the `#` as it is. Each call gives a different Locked Note for the same Note, and all of them unlock.
+
+Give your user the Secret link, and remind them to share the Passcode separately.

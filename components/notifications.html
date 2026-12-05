@@ -1,0 +1,69 @@
+<style>/* The stack sits over the page at the bottom right, newest lowest; on a phone it spans the width */
+  .notifications {
+    position: fixed;
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    display: grid;
+    gap: 8px;
+    max-width: min(28rem, calc(100% - 32px));
+    pointer-events: none;
+  }
+  @media (max-width: 30rem) {
+    .notifications { left: 16px; max-width: none; }
+  }
+  .notification {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+    border: 1px solid var(--orchid);
+    border-radius: var(--radius);
+    background: var(--mystic-purple);
+    box-shadow: 0 8px 24px var(--shadow);
+    color: var(--pale-text);
+    pointer-events: auto;
+    animation: notification-in 200ms ease-out;
+  }
+  /* Fades in rising slightly, and fades out when it goes */
+  .notification[data-leaving] { animation: notification-out 200ms ease-in forwards; }
+  @keyframes notification-in { from { opacity: 0; transform: translateY(8px); } }
+  @keyframes notification-out { to { opacity: 0; } }
+  .notification p { flex: 1; margin: 0; }
+  /* The icon is drawn in its colour through a mask: a tick for a copy, an exclamation mark for a failure */
+  .notification-icon {
+    --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M7.5 12.5l3 3 6-6.5'/%3E%3C/svg%3E");
+    --exclamation: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 7v6M12 16.5v.5'/%3E%3C/svg%3E");
+    flex: none;
+    width: 24px;
+    height: 24px;
+    background: var(--success);
+    -webkit-mask: var(--tick) center / contain no-repeat;
+    mask: var(--tick) center / contain no-repeat;
+  }
+  .notification[data-kind="error"] .notification-icon {
+    background: var(--error);
+    -webkit-mask-image: var(--exclamation);
+    mask-image: var(--exclamation);
+  }
+  /* A subtle lavender cross in a full-size tap target */
+  .notification-dismiss {
+    --cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
+    flex: none;
+    width: 44px;
+    height: 44px;
+    margin: -12px -12px -12px 0;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--lavender);
+  }
+  .notification-dismiss::before {
+    content: "";
+    display: block;
+    width: 18px;
+    height: 18px;
+    margin: auto;
+    background: currentColor;
+    -webkit-mask: var(--cross) center / contain no-repeat;
+    mask: var(--cross) center / contain no-repeat;
+  }</style><div class="notifications" role="status" aria-atomic="false"></div>

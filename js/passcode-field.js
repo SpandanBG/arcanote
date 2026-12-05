@@ -1,0 +1,1 @@
+document.addEventListener("mousedown",e=>{e.target.closest?.(".show-passcode")&&e.preventDefault()}),document.addEventListener("click",e=>{const s=e.target.closest?.(".show-passcode");if(!s)return;const t=s.closest(".passcode-field").querySelector("input"),o=t.type==="password";t.type=o?"text":"password",s.setAttribute("aria-pressed",o)});

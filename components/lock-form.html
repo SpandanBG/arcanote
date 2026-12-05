@@ -1,0 +1,12 @@
+<style>.note-field { position: relative; display: block; }
+  .note-editor { min-height: 4lh; padding-bottom: 1.5em; white-space: pre-wrap; overflow-wrap: anywhere; }
+  /* Carries the Note for the form and for native "required" validation, over the editor so its message points there */
+  .note-field textarea { position: absolute; inset: 0; opacity: 0; pointer-events: none; resize: none; }
+  .note-count { position: absolute; right: 0.75em; bottom: 0.25em; color: var(--muted-text); pointer-events: none; }
+  .note-count[data-full] { color: var(--error); }
+  /* The Home page's main action, in solid gold */
+  button[type=submit] { border-color: transparent; background: linear-gradient(var(--gold), var(--dark-gold)); color: var(--deep-purple); }
+  /* One line, cut with an ellipsis; the copied text and href keep the full Secret link */
+  .secret-link:not([hidden]) { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  /* The Secret link sits in its own card */
+  .secret-link { padding: 0.75rem 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--mystic-purple); }</style><form><div class="note-field"><div class="note-editor" role="textbox" aria-multiline="true" aria-label="Note" aria-describedby="note-count" spellcheck="true" autocapitalize="sentences"></div><textarea name="note" required tabindex="-1" aria-hidden="true"></textarea> <span class="note-count" id="note-count">0/60</span></div><div class="passcode-field"><label>Passcode <input type="password" name="passcode" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required></label> <button type="button" class="show-passcode" aria-label="Show Passcode" aria-pressed="false"></button></div><button type="submit">Generate Secret link</button> <a class="secret-link" hidden></a></form>
