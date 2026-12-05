@@ -20,6 +20,6 @@ test:
 release:
 	rm -rf dist
 	mkdir dist
-	cp -R index.html note.html components js dist/
+	cp -R index.html note.html components js robots.txt sitemap.xml llms.txt dist/
 	npx --yes esbuild@0.28.2 dist/js/*.js --minify --outdir=dist/js --allow-overwrite --log-level=warning
 	npx --yes html-minifier-terser@7.2.0 --collapse-whitespace --collapse-boolean-attributes --remove-comments --input-dir dist --output-dir dist --file-ext html

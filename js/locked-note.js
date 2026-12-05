@@ -1,5 +1,6 @@
 // Locks and unlocks Notes as described in docs/adr/0001-obfuscation-not-encryption.md.
 // Locked Note = base64url(version | salt | compression flag | scrambled bytes)
+// llms.txt tells AI agents to import lock from this file's path, so keep both stable.
 
 const VERSION = 1
 const SALT_LENGTH = 8
