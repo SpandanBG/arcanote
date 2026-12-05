@@ -4,9 +4,10 @@
 dev:
 	npx serve .
 
-# Run the unit tests with the built-in Node test runner
+# Run the unit and browser tests with the built-in Node test runner.
+# The browser tests need Chrome and WebSocket, which Node before 22.4 keeps behind a flag.
 test:
-	node --test
+	node $$(node -e WebSocket 2>/dev/null || echo --experimental-websocket) --test 'test/*.test.js'
 
 # Build the minified app into dist/ from an allow-list, so nothing else ever ships
 release:

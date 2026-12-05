@@ -59,7 +59,7 @@ test('the released pages keep the htmx integrity check and their module scripts'
 
 test('the released pages and components keep the attributes the app relies on', () => {
   for (const file of files.filter((file) => file.endsWith('.html'))) {
-    const attributes = (html) => html.match(/\b(hx-[a-z]+|name|required)(="[^"]*")?/g)?.sort()
+    const attributes = (html) => html.match(/\b(hx-[a-z]+|name|required|class|role|hidden)(="[^"]*")?/g)?.sort()
     const source = attributes(readFileSync(join(root, file), 'utf8'))
     assert.deepEqual(attributes(readFileSync(join(dist, file), 'utf8')), source, `${file} lost attributes`)
   }

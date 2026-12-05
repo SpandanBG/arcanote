@@ -1,6 +1,11 @@
+<style>
+  /* One line, cut with an ellipsis; the copied text and href keep the full Secret link */
+  .secret-link:not([hidden]) { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+</style>
 <form>
   <label>Note <textarea name="note" required></textarea></label>
   <label>Passcode <input type="password" name="passcode" required></label>
-  <button>Generate</button>
-  <label>Secret link <input type="text" name="secret-link" readonly></label>
+  <button>Generate Secret link</button>
+  <a class="secret-link" hidden></a>
+  <p role="status"></p>
 </form>

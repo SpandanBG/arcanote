@@ -18,7 +18,7 @@ Pages are composed from static components in `components/` that [htmx](https://h
 make dev
 ```
 
-Run the unit tests (Node's built-in test runner, no npm install needed; the release test fetches the pinned minifiers with `npx`, so it needs network access the first time):
+Run the tests (Node's built-in test runner, no npm install needed). The Home page tests drive the real page in headless Chrome, so Chrome must be installed (or set `CHROME_PATH`). The release test fetches the pinned minifiers with `npx`, so it needs network access the first time:
 
 ```sh
 make test
