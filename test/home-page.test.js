@@ -102,12 +102,14 @@ test('editing the Note or the Passcode hides the stale Secret link', async () =>
 
 test('Cmd- and Ctrl-clicking the Secret link opens it like any link instead of copying', async () => {
   await browser.grantClipboard()
-  const page = await generate('meet me at noon', 'swordfish')
   for (const modifiers of [CTRL, META]) {
+    const page = await generate('meet me at noon', 'swordfish')
     await page.evaluate(`navigator.clipboard.writeText('untouched')`)
     await page.click(secretLink, { modifiers })
     await new Promise((resolve) => setTimeout(resolve, 300))
-    assert.equal(await page.evaluate(popUp), '')
+    // Which modifier opens a new tab depends on the platform; the other opens the link in this one
+    await page.waitFor('document.readyState === "complete"')
+    assert.equal(await page.evaluate(`document.querySelector('[role=status]')?.textContent ?? ''`), '')
     assert.equal(await page.evaluate('navigator.clipboard.readText()'), 'untouched')
   }
 })
@@ -163,6 +165,15 @@ test('undoing straight after a pair converts keeps the literal markers, for the 
   await page.waitFor(isShown(secretLink))
   await unlockOnNotePage(page, 'swordfish')
   assert.deepEqual(await page.formatting('pre'), [[run('a *star*')]])
+})
+
+// On a slow device htmx can report the swapped-in form a second time, as part of the whole page
+test('the Note editor still works when htmx reports the form a second time', async () => {
+  const page = await openHomePage()
+  await page.evaluate(`htmx.trigger(document.body, 'htmx:load', { elt: document.body })`)
+  await page.type(noteEditor, 'a *star*')
+  await page.press('z', { modifiers: CTRL })
+  assert.deepEqual(await page.formatting(noteEditor), [[run('a *star*')]])
 })
 
 test('the shortcuts format the selected text, and turn formatting off again', async () => {

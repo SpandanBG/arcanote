@@ -52,8 +52,9 @@ function showPopUp(form, text) {
   if (text) popUpTimer = setTimeout(() => (popUp.textContent = ''), POP_UP_MS)
 }
 
-// The lock form arrives via htmx, so set up its Note editor once it's swapped in
+// The lock form arrives via htmx, so set up its Note editor once it's swapped in. On a slow device
+// htmx can report the form twice (also as part of the page), and only a not-yet-editable editor is new
 document.addEventListener('htmx:load', (event) => {
-  const form = event.detail.elt.querySelector?.('.note-editor')?.closest('form')
+  const form = event.detail.elt.querySelector?.('.note-editor:not([contenteditable])')?.closest('form')
   if (form) attachNoteEditor(form)
 })
