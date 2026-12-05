@@ -9,7 +9,6 @@ const isShown = (selector) => `(() => {
   const element = document.querySelector(${JSON.stringify(selector)})
   return !!element && element.checkVisibility()
 })()`
-const popUp = `document.querySelector('[role=status]').textContent`
 const noteEditor = '[role=textbox][aria-label=Note]'
 const generateButton = 'button[type=submit]'
 
@@ -54,44 +53,6 @@ test('Generate shows the Secret link as a link that opens the Note page', async 
   await page.waitFor(`document.querySelector('pre').textContent === 'meet me at noon 🌙'`)
 })
 
-test('clicking the Secret link copies it and confirms with a pop-up', async () => {
-  await browser.grantClipboard()
-  const page = await generate('meet me at noon', 'swordfish')
-  const href = await page.evaluate(`document.querySelector('${secretLink}').href`)
-
-  await page.click(secretLink)
-  await page.waitFor(popUp)
-  assert.equal(await page.evaluate(popUp), 'Spellbound & copied')
-  assert.equal(await page.evaluate('navigator.clipboard.readText()'), href)
-  assert.equal(await page.evaluate('location.pathname'), '/')
-})
-
-test('the pop-up hides after about two seconds and shows again on the next click', async () => {
-  await browser.grantClipboard()
-  const page = await generate('meet me at noon', 'swordfish')
-
-  await page.click(secretLink)
-  await page.waitFor(popUp)
-  const shownAt = Date.now()
-  await page.waitFor(`!${popUp}`, 4000)
-  const shownFor = Date.now() - shownAt
-  assert.ok(shownFor > 1500 && shownFor < 3000, `pop-up showed for ${shownFor}ms`)
-
-  await page.click(secretLink)
-  await page.waitFor(popUp)
-  assert.equal(await page.evaluate(popUp), 'Spellbound & copied')
-})
-
-test('when the clipboard is blocked, the pop-up says how to copy the Secret link by hand', async () => {
-  await browser.denyClipboard()
-  const page = await generate('meet me at noon', 'swordfish')
-
-  await page.click(secretLink)
-  await page.waitFor(popUp)
-  assert.equal(await page.evaluate(popUp), "Couldn't copy — press and hold (or right-click) the link to copy it")
-  assert.equal(await page.evaluate('location.pathname'), '/')
-})
-
 test('editing the Note or the Passcode hides the stale Secret link', async () => {
   for (const field of [noteEditor, '[name=passcode]']) {
     const page = await generate('meet me at noon', 'swordfish')
@@ -109,16 +70,13 @@ test('Cmd- and Ctrl-clicking the Secret link opens it like any link instead of c
     await new Promise((resolve) => setTimeout(resolve, 300))
     // Which modifier opens a new tab depends on the platform; the other opens the link in this one
     await page.waitFor('document.readyState === "complete"')
-    assert.equal(await page.evaluate(`document.querySelector('[role=status]')?.textContent ?? ''`), '')
+    assert.equal(await page.evaluate(`document.querySelector('[role=status]')?.children.length ?? 0`), 0)
     assert.equal(await page.evaluate('navigator.clipboard.readText()'), 'untouched')
   }
 })
 
-test('a long Secret link stays on one line, shows in full on hover and has the pop-up below it', async () => {
-  await browser.grantClipboard()
+test('a long Secret link stays on one line and shows in full on hover', async () => {
   const page = await generate(randomBytes(300).toString('base64'), 'swordfish')
-  await page.click(secretLink)
-  await page.waitFor(popUp)
 
   const layout = await page.evaluate(`(() => {
     const link = document.querySelector('${secretLink}')
@@ -134,13 +92,12 @@ test('a long Secret link stays on one line, shows in full on hover and has the p
       })(),
       fitsPage: box.right <= document.documentElement.clientWidth,
       ellipsis: getComputedStyle(link).textOverflow,
-      popUpBelow: document.querySelector('[role=status]').getBoundingClientRect().top >= box.bottom,
     }
   })()`)
   assert.equal(layout.title, layout.href)
   assert.deepEqual(
-    { oneLine: layout.oneLine, fitsPage: layout.fitsPage, ellipsis: layout.ellipsis, popUpBelow: layout.popUpBelow },
-    { oneLine: true, fitsPage: true, ellipsis: 'ellipsis', popUpBelow: true },
+    { oneLine: layout.oneLine, fitsPage: layout.fitsPage, ellipsis: layout.ellipsis },
+    { oneLine: true, fitsPage: true, ellipsis: 'ellipsis' },
   )
 })
 

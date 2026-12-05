@@ -11,6 +11,7 @@
   --pale-text: #f4ecff;
   --muted-text: #b6a7c9;
   --border: #593a76;
+  --orchid: #c078d8;
   --success: #83c98a;
   --error: #e77b83;
   /* See-through mixes of the palette (Deep, Royal and Mystic Purple, Lavender) for fills, glows and shadows */
@@ -118,11 +119,6 @@ form {
 label {
   display: grid;
   gap: 0.25rem;
-}
-
-/* The grid gap spaces the form, so its paragraphs (the pop-up) need no margins of their own */
-form p {
-  margin: 0;
 }
 
 /* 16px text stops iOS zooming in on focus (the hidden Note field is focused when it's empty),
@@ -234,6 +230,7 @@ button,
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+    animation: none !important;
   }
 }
 

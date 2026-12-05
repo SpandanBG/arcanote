@@ -142,6 +142,44 @@ async function openPage(cdp, url, viewport) {
       })
       await send('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: keyCode, modifiers })
     },
+    // As if the person had asked their system for less motion
+    preferReducedMotion: () => send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }),
+    // Takes over the page's clock from now on: timers and performance.now() only move when tick(ms) is called
+    async fakeClock() {
+      await page.evaluate(`(() => {
+        let now = performance.now()
+        let nextId = 1
+        const timers = new Map()
+        performance.now = () => now
+        window.setTimeout = (callback, delay = 0) => {
+          timers.set(nextId, { callback, at: now + delay })
+          return nextId++
+        }
+        window.clearTimeout = (id) => timers.delete(id)
+        window.tickClock = (ms) => {
+          const until = now + ms
+          for (;;) {
+            const [id, timer] = [...timers].sort(([, a], [, b]) => a.at - b.at).find(([, { at }]) => at <= until) ?? []
+            if (!timer) break
+            timers.delete(id)
+            now = timer.at
+            timer.callback()
+          }
+          now = until
+        }
+      })()`)
+    },
+    tick: (ms) => page.evaluate(`tickClock(${ms})`),
+    // Moves the mouse onto an element, or off the page when there's no selector
+    async hover(selector) {
+      const { x, y } = selector
+        ? await page.evaluate(`(() => {
+            const box = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect()
+            return { x: box.left + box.width / 2, y: box.top + box.height / 2 }
+          })()`)
+        : { x: 0, y: 0 }
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y })
+    },
     // A real mouse click, scrolling the element into view first as a person would; modifiers is CDP's bit field
     async click(selector, { modifiers = 0 } = {}) {
       const { x, y } = await page.evaluate(`(() => {
