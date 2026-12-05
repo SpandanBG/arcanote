@@ -28,4 +28,5 @@ document.addEventListener('submit', async (event) => {
 // Every unlock result goes through the same formatting, so a wrong Passcode's gibberish looks no different
 function showNote(note) {
   noteView.replaceChildren(...noteNodes(parse(note)))
+  noteView.dataset.tried = ''
 }

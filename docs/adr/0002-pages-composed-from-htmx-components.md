@@ -8,4 +8,4 @@ The site only works over HTTP (`file://` blocks the fetches), and components sho
 
 The source runs as-is in development, with no build step. A release only copies the app and minifies each file in place (`make release`), so it keeps the same file layout and component paths. It never bundles or inlines components.
 
-Not everything shared is a component: layout used by every page (the column, field sizing and text wrapping) is one stylesheet that each page links directly, so it applies before any component arrives. A component's own rules stay in its `<style>`.
+Not everything shared is a component: the theme and layout used by every page (the colour tokens, fonts, background, the column, field sizing and text wrapping) are one stylesheet that each page links directly, so they apply before any component arrives. The brand header is in each page shell for the same reason. A component's own rules stay in its `<style>`, using the stylesheet's colour tokens.

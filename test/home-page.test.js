@@ -126,7 +126,12 @@ test('a long Secret link stays on one line, shows in full on hover and has the p
     return {
       title: link.title,
       href: link.href,
-      oneLine: box.height < 2 * parseFloat(getComputedStyle(link).fontSize),
+      oneLine: (() => {
+        const range = document.createRange()
+        range.selectNodeContents(link)
+        // Chrome can split a long run of text into several boxes, but on one line they all share a top
+        return new Set([...range.getClientRects()].map(({ top }) => top)).size === 1
+      })(),
       fitsPage: box.right <= document.documentElement.clientWidth,
       ellipsis: getComputedStyle(link).textOverflow,
       popUpBelow: document.querySelector('[role=status]').getBoundingClientRect().top >= box.bottom,

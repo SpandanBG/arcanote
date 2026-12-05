@@ -15,7 +15,10 @@ export const SHIFT = 8
 // Viewports for open(): a phone with touch, and a wide desktop screen
 export const PHONE = { width: 375, height: 812, deviceScaleFactor: 2, mobile: true, touch: true }
 export const DESKTOP = { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false, touch: false }
-const contentTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' }
+const contentTypes = {
+  '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
+  '.png': 'image/png', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json',
+}
 
 export async function openBrowser() {
   const server = await serve()
@@ -132,10 +135,12 @@ async function openPage(cdp, url, viewport) {
       })
       await send('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: keyCode, modifiers })
     },
-    // A real mouse click; modifiers is CDP's bit field
+    // A real mouse click, scrolling the element into view first as a person would; modifiers is CDP's bit field
     async click(selector, { modifiers = 0 } = {}) {
       const { x, y } = await page.evaluate(`(() => {
-        const box = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect()
+        const element = document.querySelector(${JSON.stringify(selector)})
+        element.scrollIntoView({ block: 'center', behavior: 'instant' })
+        const box = element.getBoundingClientRect()
         return { x: box.left + Math.min(box.width / 2, 20), y: box.top + box.height / 2 }
       })()`)
       for (const type of ['mousePressed', 'mouseReleased']) {

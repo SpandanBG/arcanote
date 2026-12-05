@@ -22,14 +22,20 @@ before(() => {
     .sort()
 })
 
-test('the release contains only the pages, components, stylesheet, scripts and crawler files', () => {
+test('the release contains only the pages, components, stylesheet, scripts, icons and crawler files', () => {
   assert.deepEqual(files, [
+    'android-chrome-192x192.png',
+    'android-chrome-512x512.png',
+    'apple-touch-icon.png',
     'components/home-help.html',
     'components/lock-form.html',
     'components/note-help.html',
     'components/privacy.html',
     'components/unlock-form.html',
     'css/base.css',
+    'favicon-16x16.png',
+    'favicon-32x32.png',
+    'favicon.ico',
     'index.html',
     'js/home-page.js',
     'js/locked-note.js',
@@ -40,6 +46,7 @@ test('the release contains only the pages, components, stylesheet, scripts and c
     'llms.txt',
     'note.html',
     'robots.txt',
+    'site.webmanifest',
     'sitemap.xml',
   ])
 })

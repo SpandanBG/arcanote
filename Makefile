@@ -21,5 +21,6 @@ release:
 	rm -rf dist
 	mkdir dist
 	cp -R index.html note.html components css js robots.txt sitemap.xml llms.txt dist/
+	cp favicon.ico favicon-16x16.png favicon-32x32.png apple-touch-icon.png android-chrome-192x192.png android-chrome-512x512.png site.webmanifest dist/
 	npx --yes esbuild@0.28.2 dist/js/*.js dist/css/*.css --minify --outdir=dist --outbase=dist --allow-overwrite --log-level=warning
 	npx --yes html-minifier-terser@7.2.0 --collapse-whitespace --collapse-boolean-attributes --remove-comments --input-dir dist --output-dir dist --file-ext html

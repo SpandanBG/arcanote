@@ -61,7 +61,9 @@ test('on a wide screen, the page is one centred column of comfortable width', as
   await page.waitFor(`document.querySelector('form')`)
   const form = await page.evaluate(boundsOf('form'))
   assert.ok(form.width <= 36 * 16, `${form.width}px wide`)
-  assert.ok(Math.abs(form.left - (DESKTOP.width - form.right)) <= 1, `left ${form.left}, right ${form.right}`)
+  // Measured against the visible width, which a vertical scrollbar narrows
+  const visibleWidth = await page.evaluate('document.documentElement.clientWidth')
+  assert.ok(Math.abs(form.left - (visibleWidth - form.right)) <= 1, `left ${form.left}, right ${form.right} of ${visibleWidth}`)
 })
 
 test('on a phone, each field sits below its label and fills the column', async () => {
