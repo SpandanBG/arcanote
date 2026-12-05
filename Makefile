@@ -1,8 +1,15 @@
 .PHONY: dev test release
 
-# Serve the site over HTTP; htmx cannot fetch components from file://
+PORT ?= 3000
+
+# Serve the site over HTTP (htmx cannot fetch components from file://) and open it in the
+# browser once the server answers, giving up after about 30 seconds
 dev:
-	npx serve .
+	@(for i in $$(seq 150); do \
+		curl -sf -o /dev/null http://localhost:$(PORT) && { open http://localhost:$(PORT) 2>/dev/null || xdg-open http://localhost:$(PORT); break; }; \
+		sleep 0.2; \
+	done) &
+	npx serve . --listen $(PORT) --no-port-switching
 
 # Run the unit and browser tests with the built-in Node test runner.
 # The browser tests need Chrome and WebSocket, which Node before 22.4 keeps behind a flag.

@@ -15,7 +15,8 @@ The application is a static HTML + CSS + JS app without any backend - completely
 Pages are composed from static components in `components/` that [htmx](https://htmx.org) fetches at load time, so the site must be served over HTTP. Opening the files directly (`file://`) won't load the components.
 
 ```sh
-make dev
+make dev            # serves on http://localhost:3000 and opens it once the server is up
+make dev PORT=8080  # or on another port
 ```
 
 Run the tests (Node's built-in test runner, no npm install needed). The Home page tests drive the real page in headless Chrome, so Chrome must be installed (or set `CHROME_PATH`). The release test fetches the pinned minifiers with `npx`, so it needs network access the first time:
