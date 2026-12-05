@@ -5,7 +5,7 @@ A quick way to share a private Note: the sender locks it with a Passcode, and th
 ## Language
 
 **Note**:
-The private text a sender writes and shares with a receiver.
+The private text a sender writes and shares with a receiver: at most 60 characters as the receiver sees them, and any of it can be bold, italic or struck through.
 _Avoid_: Message, secret
 
 **Passcode**:
