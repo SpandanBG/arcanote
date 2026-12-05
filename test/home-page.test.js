@@ -50,7 +50,7 @@ test('Generate shows the Secret link as a link that opens the Note page', async 
 
   await page.goto(href)
   await page.type('[name=passcode]', 'swordfish')
-  await page.click('button')
+  await page.click('button[type=submit]')
   await page.waitFor(`document.querySelector('pre').textContent === 'meet me at noon 🌙'`)
 })
 
@@ -147,7 +147,7 @@ test('a long Secret link stays on one line, shows in full on hover and has the p
 async function unlockOnNotePage(page, passcode) {
   await page.goto(await page.evaluate(`document.querySelector('${secretLink}').href`))
   await page.type('[name=passcode]', passcode)
-  await page.click('button')
+  await page.click('button[type=submit]')
   await page.waitFor(`!document.querySelector('pre').textContent.match(/^[A-Za-z0-9_-]+$/)`)
 }
 

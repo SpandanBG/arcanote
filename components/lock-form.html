@@ -18,7 +18,10 @@
     <textarea name="note" required tabindex="-1" aria-hidden="true"></textarea>
     <span class="note-count" id="note-count">0/60</span>
   </div>
-  <label>Passcode <input type="password" name="passcode" autocomplete="off" required></label>
+  <div class="passcode-field">
+    <label>Passcode <input type="password" name="passcode" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>
+    <button type="button" class="show-passcode" aria-label="Show Passcode" aria-pressed="false"></button>
+  </div>
   <button type="submit">Generate Secret link</button>
   <a class="secret-link" hidden></a>
   <p role="status"></p>

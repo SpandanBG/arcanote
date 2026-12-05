@@ -16,7 +16,7 @@ after(() => browser.close())
 async function unlockNote(note, passcode, guess = passcode) {
   const page = await browser.open(`/note.html#${await lock(note, passcode)}`)
   await page.type('[name=passcode]', guess)
-  await page.click('button')
+  await page.click('button[type=submit]')
   await page.waitFor(`!document.querySelector('pre').textContent.match(/^[A-Za-z0-9_-]+$/)`)
   return page
 }
@@ -53,4 +53,11 @@ test('a Secret link to a Note longer than 60 characters still unlocks in full', 
   const note = 'This Note was written before Notes were limited to sixty characters, so it is long.'
   const page = await unlockNote(note, 'swordfish')
   assert.deepEqual(await page.formatting('pre'), [[run(note)]])
+})
+
+test('a Secret link without a Locked Note disables Unlock, but the Passcode can still be shown', async () => {
+  const page = await browser.open('/note.html#')
+  await page.waitFor(`document.querySelector('pre').textContent === 'This Secret link has no Locked Note'`)
+  await page.waitFor(`document.querySelector('button[type=submit]').disabled`)
+  assert.equal(await page.evaluate(`document.querySelector('button[aria-label="Show Passcode"]').disabled`), false)
 })

@@ -123,12 +123,19 @@ async function openPage(cdp, url, viewport) {
       await send('Input.imeSetComposition', { text, selectionStart: text.length, selectionEnd: text.length })
       await send('Input.insertText', { text })
     },
-    // A real key press. key is a KeyboardEvent key ('Enter', 'Backspace', 'b'); commands are Chrome editing
+    // A real key press. key is a KeyboardEvent key ('Enter', 'Tab', ' ', 'b'); commands are Chrome editing
     // commands such as 'selectAll' or 'paste' that a shortcut would trigger
     async press(key, { modifiers = 0, commands = [] } = {}) {
-      const named = { Enter: [13, '\r'], Backspace: [8], ArrowLeft: [37], ArrowRight: [39] }
-      const [keyCode, text] = named[key] ?? [key.toUpperCase().charCodeAt(0)]
-      const code = named[key] ? key : `Key${key.toUpperCase()}`
+      const named = {
+        Enter: { keyCode: 13, text: '\r' },
+        Backspace: { keyCode: 8 },
+        ArrowLeft: { keyCode: 37 },
+        ArrowRight: { keyCode: 39 },
+        Tab: { keyCode: 9 },
+        ' ': { keyCode: 32, text: ' ', code: 'Space' },
+      }
+      const letter = { keyCode: key.toUpperCase().charCodeAt(0), code: `Key${key.toUpperCase()}` }
+      const { keyCode, text, code = key } = named[key] ?? letter
       const typed = modifiers & ~SHIFT ? undefined : text
       await send('Input.dispatchKeyEvent', {
         type: typed ? 'keyDown' : 'rawKeyDown', key, code, windowsVirtualKeyCode: keyCode, modifiers, text: typed, commands,

@@ -159,6 +159,46 @@ input:focus,
   box-shadow: var(--glow);
 }
 
+/* The Passcode field's eye button sits inside the field at its right edge, and typed text stops short of it.
+   The icon is drawn in the button's colour: an open eye, crossed out while the Passcode is shown */
+.passcode-field {
+  position: relative;
+}
+
+.passcode-field input {
+  padding-right: 48px;
+}
+
+.show-passcode {
+  --eye: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E");
+  --eye-crossed: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M3 3l18 18'/%3E%3C/svg%3E");
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--lavender);
+}
+
+.show-passcode::before {
+  content: "";
+  display: block;
+  width: 22px;
+  height: 22px;
+  margin: auto;
+  background: currentColor;
+  -webkit-mask: var(--eye) center / contain no-repeat;
+  mask: var(--eye) center / contain no-repeat;
+}
+
+.show-passcode[aria-pressed="true"]::before {
+  -webkit-mask-image: var(--eye-crossed);
+  mask-image: var(--eye-crossed);
+}
+
 /* A secondary action by default: gold outline on transparent purple. The Home page's main action is solid gold */
 button {
   border: 1px solid var(--gold);

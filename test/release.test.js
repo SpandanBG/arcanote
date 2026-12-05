@@ -43,6 +43,7 @@ test('the release contains only the pages, components, stylesheet, scripts, icon
     'js/note-format.js',
     'js/note-page.js',
     'js/note-view.js',
+    'js/passcode-field.js',
     'llms.txt',
     'note.html',
     'robots.txt',

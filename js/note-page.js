@@ -1,6 +1,7 @@
 import { unlock } from './locked-note.js'
 import { parse } from './note-format.js'
 import { noteNodes } from './note-view.js'
+import './passcode-field.js'
 
 const lockedNote = location.hash.slice(1)
 const noteView = document.querySelector('pre')
@@ -14,7 +15,7 @@ isReadable.then((readable) => {
 
 // The unlock form is swapped in by htmx after load, so disable it once it arrives
 document.addEventListener('htmx:load', async (event) => {
-  const button = event.detail.elt.querySelector?.('button')
+  const button = event.detail.elt.querySelector?.('button[type=submit]')
   if (button && !(await isReadable)) button.disabled = true
 })
 

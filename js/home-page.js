@@ -1,5 +1,6 @@
 import { lock } from './locked-note.js'
 import { attachNoteEditor } from './note-editor.js'
+import './passcode-field.js'
 
 const POP_UP_MS = 2000
 let popUpTimer

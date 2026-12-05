@@ -2,6 +2,7 @@ import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { openBrowser } from './browser.js'
 import { lock } from '../js/locked-note.js'
+import { contrastHelpers } from './contrast.js'
 
 let browser
 
@@ -56,36 +57,7 @@ test('both pages link a manifest named Arcanote whose icons load', async () => {
 // translucent backgrounds and faded ancestors as the eye sees them. A gradient behind text counts each of
 // its colours, so text must be readable over all of them. Large text needs 3:1 under WCAG AA, the rest 4.5:1
 const textContrasts = (root = 'body') => `(() => {
-  const parse = (colour) => {
-    const [r, g, b, a = 1] = colour.match(/[\\d.]+/g).map(Number)
-    return { r, g, b, a }
-  }
-  const over = (top, bottom) => ({
-    r: top.r * top.a + bottom.r * (1 - top.a),
-    g: top.g * top.a + bottom.g * (1 - top.a),
-    b: top.b * top.a + bottom.b * (1 - top.a),
-    a: 1,
-  })
-  const luminance = ({ r, g, b }) => {
-    const linear = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
-    return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
-  }
-  const ratio = (x, y) => {
-    const [light, dark] = [luminance(x), luminance(y)].sort((p, q) => q - p)
-    return (light + 0.05) / (dark + 0.05)
-  }
-  // The colours an element paints over what's behind it: its background colour, then each gradient colour
-  const backdrops = (element, behind) => {
-    const style = getComputedStyle(element)
-    const base = behind.map((colour) => over(parse(style.backgroundColor), colour))
-    const stops = style.backgroundImage.match(/rgba?\\([^)]*\\)/g)?.map(parse) ?? []
-    return stops.length ? base.flatMap((colour) => stops.map((stop) => over(stop, colour))) : base
-  }
-  const behind = (element) => {
-    const chain = []
-    for (let e = element; e; e = e.parentElement) chain.unshift(e)
-    return chain.reduce((colours, e) => backdrops(e, colours), [{ r: 255, g: 255, b: 255, a: 1 }])
-  }
+  ${contrastHelpers}
   const results = []
   const walker = document.createTreeWalker(document.querySelector(${JSON.stringify(root)}), NodeFilter.SHOW_TEXT)
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
@@ -132,7 +104,7 @@ test('the Note page is dark, and all its text is readable before and after an un
     assert.equal(await page.evaluate(pageIsDark), true)
     await assertReadable(page, 'Note page, locked')
     await page.type('[name=passcode]', guess)
-    await page.click('button')
+    await page.click('button[type=submit]')
     await page.waitFor(`!document.querySelector('pre').textContent.match(/^[A-Za-z0-9_-]+$/)`)
     await assertReadable(page, `Note page, unlocked with ${guess}`)
   }
@@ -146,7 +118,7 @@ test('the note card stays dim until a Passcode is tried, then brightens, whether
     const page = await openNotePage('Meet me at *noon*', 'blue')
     const locked = await noteCardContrast(page)
     await page.type('[name=passcode]', guess)
-    await page.click('button')
+    await page.click('button[type=submit]')
     await page.waitFor(`!document.querySelector('pre').textContent.match(/^[A-Za-z0-9_-]+$/)`)
     const unlocked = await noteCardContrast(page)
     assert.ok(unlocked > locked * 1.5, `${guess}: ${locked} locked, ${unlocked} unlocked`)

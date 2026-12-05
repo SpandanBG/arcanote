@@ -30,7 +30,7 @@ test('on a phone, unlocked Notes and gibberish wrap too', async () => {
   for (const guess of ['blue', 'red']) {
     const page = await openNotePage('Supercalifragilisticexpialidocious_and_more\nline two', 'blue')
     await page.type('[name=passcode]', guess)
-    await page.click('button')
+    await page.click('button[type=submit]')
     await page.waitFor(`!document.querySelector('${noteView}').textContent.match(/^[A-Za-z0-9_-]+$/)`)
     assert.equal(await page.evaluate(pageWidth), PHONE.width, guess)
   }
@@ -77,7 +77,7 @@ test('on a phone, each field sits below its label and fills the column', async (
     return range.getBoundingClientRect().bottom
   })()`)
   assert.ok(passcode.top >= label, `Passcode field at ${passcode.top}, label text ends at ${label}`)
-  for (const selector of ['form [name=passcode]', 'form button']) {
+  for (const selector of ['form [name=passcode]', 'form button[type=submit]']) {
     assert.equal(Math.round((await page.evaluate(boundsOf(selector))).width), Math.round(form.width), selector)
   }
 })
