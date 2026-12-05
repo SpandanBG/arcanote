@@ -1,0 +1,48 @@
+/* Layout shared by every page; a component's own rules stay in its <style> */
+
+/* One column at every width, capped and centred on wide screens */
+body {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+/* Each label above its field, with fields and buttons filling the column. The column may
+   shrink below its content, so one-line text such as the Secret link cuts off instead of widening it */
+form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+/* The grid gap spaces the form, so its paragraphs (the pop-up) need no margins of their own */
+form p {
+  margin: 0;
+}
+
+/* 16px text stops iOS zooming in on focus (the hidden Note field is focused when it's empty),
+   and 44px is a comfortable tap target */
+input,
+button,
+textarea,
+[role="textbox"] {
+  box-sizing: border-box;
+  font-size: max(1rem, 16px);
+  min-height: 44px;
+}
+
+input,
+button {
+  width: 100%;
+}
+
+/* The Locked Note, gibberish and unlocked Notes keep their line breaks but wrap anywhere */
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

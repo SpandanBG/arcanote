@@ -31,7 +31,7 @@ document.addEventListener('click', async (event) => {
     showPopUp(secretLink.closest('form'), 'Spellbound & copied')
   } catch {
     // Blocked by the browser, or no Clipboard API outside a secure context
-    showPopUp(secretLink.closest('form'), "Couldn't copy — right-click the link to copy it")
+    showPopUp(secretLink.closest('form'), "Couldn't copy — press and hold (or right-click) the link to copy it")
   }
 })
 

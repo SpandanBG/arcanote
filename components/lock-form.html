@@ -10,11 +10,11 @@
 </style>
 <form>
   <div class="note-field">
-    <div class="note-editor" role="textbox" aria-multiline="true" aria-label="Note" aria-describedby="note-count"></div>
+    <div class="note-editor" role="textbox" aria-multiline="true" aria-label="Note" aria-describedby="note-count" spellcheck="true" autocapitalize="sentences"></div>
     <textarea name="note" required tabindex="-1" aria-hidden="true"></textarea>
     <span class="note-count" id="note-count">0/60</span>
   </div>
-  <label>Passcode <input type="password" name="passcode" required></label>
+  <label>Passcode <input type="password" name="passcode" autocomplete="off" required></label>
   <button type="submit">Generate Secret link</button>
   <a class="secret-link" hidden></a>
   <p role="status"></p>

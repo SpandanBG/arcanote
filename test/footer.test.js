@@ -30,8 +30,8 @@ test('the Home page footer explains how to send a Note', async () => {
   assert.deepEqual(await page.evaluate(footerSteps), [
     'Write your Note (up to 60 characters).',
     'Choose a Passcode.',
-    'Click “Generate Secret link”.',
-    'Click the link to copy it.',
+    'Tap or click “Generate Secret link”.',
+    'Tap or click the link to copy it.',
     'Send it, with a hint to the Passcode: “Hey! Here\'s the tea. The passcode is your favourite colour.”',
   ])
   assert.ok((await page.evaluate(footerText)).includes('Tip: never send the Passcode itself with the link.'))
@@ -41,7 +41,7 @@ test('the Note page footer explains how to unlock a Note and invites a reply', a
   const page = await openWithFooter(`/note.html#${await lock('hi', 'swordfish')}`)
   assert.deepEqual(await page.evaluate(footerSteps), [
     'Enter the Passcode the sender gave you (or worked out from their hint).',
-    'Click “Unlock”.',
+    'Tap or click “Unlock”.',
     'Gibberish? That Passcode isn\'t right, so try again.',
   ])
   assert.ok((await page.evaluate(footerText)).includes('Want to reply? Write your own Note on the Home page.'))

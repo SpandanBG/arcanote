@@ -12,7 +12,10 @@ const root = join(import.meta.dirname, '..')
 export const CTRL = 2
 export const META = 4
 export const SHIFT = 8
-const contentTypes = { '.html': 'text/html', '.js': 'text/javascript' }
+// Viewports for open(): a phone with touch, and a wide desktop screen
+export const PHONE = { width: 375, height: 812, deviceScaleFactor: 2, mobile: true, touch: true }
+export const DESKTOP = { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false, touch: false }
+const contentTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' }
 
 export async function openBrowser() {
   const server = await serve()
@@ -37,7 +40,7 @@ export async function openBrowser() {
     denyClipboard: () => cdp.send('Browser.setPermission', {
       origin, permission: { name: 'clipboard-write' }, setting: 'denied',
     }),
-    open: (path) => openPage(cdp, origin + path),
+    open: (path, { viewport } = {}) => openPage(cdp, origin + path, viewport),
     async close() {
       const exited = new Promise((resolve) => chrome.once('exit', resolve))
       await cdp.send('Browser.close')
@@ -50,12 +53,17 @@ export async function openBrowser() {
   }
 }
 
-async function openPage(cdp, url) {
+async function openPage(cdp, url, viewport) {
   const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank' })
   const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true })
   const send = (method, params) => cdp.send(method, params, sessionId)
   // Clipboard reads need a focused page
   await send('Emulation.setFocusEmulationEnabled', { enabled: true })
+  if (viewport) {
+    const { touch, ...metrics } = viewport
+    await send('Emulation.setDeviceMetricsOverride', metrics)
+    await send('Emulation.setTouchEmulationEnabled', { enabled: touch })
+  }
 
   const page = {
     async goto(url) {

@@ -7,3 +7,5 @@ Each page is a thin shell that pulls in static HTML components from `components/
 The site only works over HTTP (`file://` blocks the fetches), and components show up just after the page loads instead of being in the initial HTML.
 
 The source runs as-is in development, with no build step. A release only copies the app and minifies each file in place (`make release`), so it keeps the same file layout and component paths. It never bundles or inlines components.
+
+Not everything shared is a component: layout used by every page (the column, field sizing and text wrapping) is one stylesheet that each page links directly, so it applies before any component arrives. A component's own rules stay in its `<style>`.

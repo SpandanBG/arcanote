@@ -88,7 +88,7 @@ test('when the clipboard is blocked, the pop-up says how to copy the Secret link
 
   await page.click(secretLink)
   await page.waitFor(popUp)
-  assert.equal(await page.evaluate(popUp), "Couldn't copy — right-click the link to copy it")
+  assert.equal(await page.evaluate(popUp), "Couldn't copy — press and hold (or right-click) the link to copy it")
   assert.equal(await page.evaluate('location.pathname'), '/')
 })
 

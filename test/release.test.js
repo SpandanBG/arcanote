@@ -22,13 +22,14 @@ before(() => {
     .sort()
 })
 
-test('the release contains only the pages, components, scripts and crawler files', () => {
+test('the release contains only the pages, components, stylesheet, scripts and crawler files', () => {
   assert.deepEqual(files, [
     'components/home-help.html',
     'components/lock-form.html',
     'components/note-help.html',
     'components/privacy.html',
     'components/unlock-form.html',
+    'css/base.css',
     'index.html',
     'js/home-page.js',
     'js/locked-note.js',
@@ -43,8 +44,8 @@ test('the release contains only the pages, components, scripts and crawler files
   ])
 })
 
-test('every released page, component and script is minified smaller than its source', () => {
-  for (const file of files.filter((file) => /\.(html|js)$/.test(file))) {
+test('every released page, component, stylesheet and script is minified smaller than its source', () => {
+  for (const file of files.filter((file) => /\.(html|css|js)$/.test(file))) {
     const released = statSync(join(dist, file)).size
     const source = statSync(join(root, file)).size
     assert.ok(released < source, `${file}: ${released} bytes is not smaller than ${source}`)
