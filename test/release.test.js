@@ -20,7 +20,10 @@ before(() => {
 
 test('the release contains only the pages, components and scripts', () => {
   assert.deepEqual(files, [
+    'components/home-help.html',
     'components/lock-form.html',
+    'components/note-help.html',
+    'components/privacy.html',
     'components/unlock-form.html',
     'index.html',
     'js/home-page.js',
